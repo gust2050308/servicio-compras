@@ -15,7 +15,7 @@ El servicio gestiona órdenes de compra, sus líneas, las transiciones de estado
 - El cliente se incorporará desde `apps/frontend/purchases-app` a `client/`.
 - El servidor Django se incorporará desde `apps/backend/purchases-service` a `server/`, junto con sus migraciones y consumidores.
 
-En desarrollo, Compras usa un PostgreSQL local. En test y producción, usa la base `purchases_db` del servidor PostgreSQL que administra Administración en el ambiente correspondiente.
+En desarrollo, Compras usa un PostgreSQL local. En test y producción, usa el único servidor PostgreSQL que administra Administración (proyecto `td-postgres`, red `td-postgres`), común a los dos ambientes: test usa la base `purchases_db_test` con `purchases_user_test` y prod `purchases_db_prod` con `purchases_user_prod`, sin acceso entre ellas.
 
 ## CI y Jenkins
 
