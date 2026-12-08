@@ -1,0 +1,206 @@
+name: ${STACK_PREFIX:?Configura STACK_PREFIX}-purchases
+services:
+  purchases-migrate:
+    image: ${IMAGE_PREFIX:-techdistribution}/purchases:${IMAGE_TAG:?Configura IMAGE_TAG}
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:?Configura DJANGO_DEBUG}
+      DOCS_ENABLED: ${DOCS_ENABLED:?Configura DOCS_ENABLED}
+      DJANGO_ALLOWED_HOSTS: ${PUBLIC_HOST:?Configura PUBLIC_HOST},purchases,localhost,127.0.0.1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Configura DJANGO_SECRET_KEY}
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET}
+      JWT_MAX_TTL_SECONDS: "900"
+      DB_HOST: postgres-shared
+      DB_PORT: "5432"
+      DB_NAME: purchases_db_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_USER: purchases_user_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_PASSWORD: ${PURCHASES_DB_PASSWORD:?Configura PURCHASES_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      WEB_CONCURRENCY: "1"
+    entrypoint: []
+    volumes:
+      - ./runtime:/runtime:ro
+    init: true
+    command:
+      - sh
+      - /runtime/retry-command.sh
+      - python
+      - manage.py
+      - migrate
+      - --noinput
+    restart: "no"
+    mem_limit: 256m
+    networks:
+      - purchases-private
+      - platform-postgres
+  purchases:
+    image: ${IMAGE_PREFIX:-techdistribution}/purchases:${IMAGE_TAG:?Configura IMAGE_TAG}
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:?Configura DJANGO_DEBUG}
+      DOCS_ENABLED: ${DOCS_ENABLED:?Configura DOCS_ENABLED}
+      DJANGO_ALLOWED_HOSTS: ${PUBLIC_HOST:?Configura PUBLIC_HOST},purchases,localhost,127.0.0.1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Configura DJANGO_SECRET_KEY}
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET}
+      JWT_MAX_TTL_SECONDS: "900"
+      DB_HOST: postgres-shared
+      DB_PORT: "5432"
+      DB_NAME: purchases_db_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_USER: purchases_user_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_PASSWORD: ${PURCHASES_DB_PASSWORD:?Configura PURCHASES_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      WEB_CONCURRENCY: "1"
+    entrypoint: []
+    volumes:
+      - ./runtime:/runtime:ro
+    init: true
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+    command:
+      - gunicorn
+      - purchases_service.wsgi:application
+      - --config
+      - gunicorn.conf.py
+    depends_on:
+      purchases-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=5)
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      purchases-private: {}
+      platform-web: {}
+      platform-postgres: {}
+      ingress:
+        aliases:
+          - ${STACK_PREFIX:?Configura STACK_PREFIX}-purchases
+  purchases-user:
+    image: ${IMAGE_PREFIX:-techdistribution}/purchases:${IMAGE_TAG:?Configura IMAGE_TAG}
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:?Configura DJANGO_DEBUG}
+      DOCS_ENABLED: ${DOCS_ENABLED:?Configura DOCS_ENABLED}
+      DJANGO_ALLOWED_HOSTS: ${PUBLIC_HOST:?Configura PUBLIC_HOST},purchases,localhost,127.0.0.1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Configura DJANGO_SECRET_KEY}
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET}
+      JWT_MAX_TTL_SECONDS: "900"
+      DB_HOST: postgres-shared
+      DB_PORT: "5432"
+      DB_NAME: purchases_db_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_USER: purchases_user_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_PASSWORD: ${PURCHASES_DB_PASSWORD:?Configura PURCHASES_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      WEB_CONCURRENCY: "1"
+    entrypoint: []
+    volumes:
+      - ./runtime:/runtime:ro
+    init: true
+    command:
+      - python
+      - run_consumer.py
+      - --domain
+      - user
+    depends_on:
+      purchases-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - purchases-private
+      - platform-events
+      - platform-postgres
+  purchases-product:
+    image: ${IMAGE_PREFIX:-techdistribution}/purchases:${IMAGE_TAG:?Configura IMAGE_TAG}
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:?Configura DJANGO_DEBUG}
+      DOCS_ENABLED: ${DOCS_ENABLED:?Configura DOCS_ENABLED}
+      DJANGO_ALLOWED_HOSTS: ${PUBLIC_HOST:?Configura PUBLIC_HOST},purchases,localhost,127.0.0.1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Configura DJANGO_SECRET_KEY}
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET}
+      JWT_MAX_TTL_SECONDS: "900"
+      DB_HOST: postgres-shared
+      DB_PORT: "5432"
+      DB_NAME: purchases_db_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_USER: purchases_user_${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      DB_PASSWORD: ${PURCHASES_DB_PASSWORD:?Configura PURCHASES_DB_PASSWORD}
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      WEB_CONCURRENCY: "1"
+    entrypoint: []
+    volumes:
+      - ./runtime:/runtime:ro
+    init: true
+    command:
+      - python
+      - run_consumer.py
+      - --domain
+      - product
+    depends_on:
+      purchases-migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    mem_limit: 256m
+    networks:
+      - purchases-private
+      - platform-events
+      - platform-postgres
+  frontend-purchases:
+    build:
+      context: ../../client
+    image: ${IMAGE_PREFIX:-techdistribution}/purchases-app:${IMAGE_TAG:?Configura IMAGE_TAG}
+    restart: unless-stopped
+    networks:
+      purchases-private: {}
+      platform-web: {}
+      ingress:
+        aliases:
+          - ${STACK_PREFIX:?Configura STACK_PREFIX}-frontend-purchases
+    mem_limit: 64m
+  seed:
+    image: node:24-alpine
+    profiles:
+      - seed
+    environment:
+      NODE_ENV: development
+      DEPLOY_ENV: ${DEPLOY_ENV:?Configura DEPLOY_ENV}
+      SEED_ALLOW_INTERNAL: ${SEED_ALLOW_INTERNAL:-false}
+      SEED_SCOPE: purchases
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin.test@example.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+    volumes:
+      - ../../tools:/tools:ro
+      # tools/project.mjs lee deployment.json desde la carpeta padre de /tools.
+      - ../../deployment.json:/deployment.json:ro
+    command:
+      - node
+      - /tools/seeds/deploy.mjs
+    networks:
+      - platform-web
+    depends_on:
+      purchases:
+        condition: service_healthy
+    mem_limit: 128m
+    restart: "no"
+networks:
+  purchases-private:
+    internal: true
+  platform-web:
+    name: ${STACK_PREFIX:?Configura STACK_PREFIX}-web-access
+    external: true
+  platform-events:
+    name: ${STACK_PREFIX:?Configura STACK_PREFIX}-kafka-events
+    external: true
+  # Red del PostgreSQL único (td-postgres), que crea Administración.
+  platform-postgres:
+    name: td-postgres
+    external: true
+  # El Nginx de prod llega aquí al API y al cliente por su alias de ambiente.
+  ingress:
+    name: td-ingress
+    external: true
