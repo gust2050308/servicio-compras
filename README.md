@@ -21,7 +21,10 @@ En desarrollo, Compras usa un PostgreSQL local. En test y producción, usa la ba
 
 GitHub Actions ejecuta el check `application-ci` en los PR y pushes de `develop`, `test` y `prod`. Valida la configuración de Docker Compose, el lint y la compilación del cliente, y la sintaxis Python del servidor.
 
-Configurar dos jobs de tipo Pipeline script from SCM en un agente Linux con etiqueta `techdistribution-deploy`, Git, Node 24 y Docker Compose v2.
+Configurar dos jobs de tipo Pipeline script from SCM sobre el `Built-In Node`
+predeterminado, con Git, Node 24 y Docker Compose v2. Los Jenkinsfiles usan
+`agent any`, por lo que no requieren una etiqueta personalizada. Mantener un
+solo ejecutor para evitar compilaciones simultáneas en la EC2.
 
 | Ambiente | Rama SCM | Script Path | Credencial Secret file |
 | --- | --- | --- | --- |
