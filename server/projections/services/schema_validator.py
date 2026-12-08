@@ -223,7 +223,7 @@ def _build_format_checker() -> FormatChecker:
 
 
 def _load_schema_dict(filename: str, fallback: dict[str, Any]) -> dict[str, Any]:
-    contracts_dir = Path(settings.BASE_DIR).parent.parent.parent / "contracts" / "events"
+    contracts_dir = Path(settings.BASE_DIR).parent / "contracts" / "events"
     candidate = contracts_dir / filename
     if candidate.is_file():
         return json.loads(candidate.read_text(encoding="utf-8"))
