@@ -1,3 +1,18 @@
 # Servicio de Compras
 
 Módulo de Compras de la plataforma de Inventario y Compras. Gestiona órdenes de compra, sus líneas y estados, y permite consultar el historial.
+
+## Alcance
+
+El servicio gestiona órdenes de compra, sus líneas, las transiciones de estado y la consulta histórica. La autenticación depende de Administración y los consumidores de Kafka mantienen las proyecciones de usuarios y productos que usa Compras.
+
+## Procedencia
+
+- Responsable en GitHub: `gust2050308`.
+- Monorepo: [plataforma-inventario-compras](https://github.com/AlexAviles345/plataforma-inventario-compras).
+- Rama de origen: `experiment/split-apps-without-gateway`.
+- Commit de origen: [`77f3c77e27b1459f140d6d8af593eb9911ed670e`](https://github.com/AlexAviles345/plataforma-inventario-compras/commit/77f3c77e27b1459f140d6d8af593eb9911ed670e).
+- El cliente se incorporará desde `apps/frontend/purchases-app` a `client/`.
+- El servidor Django se incorporará desde `apps/backend/purchases-service` a `server/`, junto con sus migraciones y consumidores.
+
+En desarrollo, Compras usa un PostgreSQL local. En test y producción, usa la base `purchases_db` del servidor PostgreSQL que administra Administración en el ambiente correspondiente.
