@@ -8,7 +8,7 @@ WORKDIR /app
 RUN python -m venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
 
-COPY requirements.txt ./
+COPY server/requirements.txt ./
 RUN python -m pip install --requirement requirements.txt
 
 FROM python:3.14-slim
@@ -23,7 +23,8 @@ ENV DJANGO_DEBUG=false \
 
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv
-COPY --chown=10001:10001 . .
+COPY --chown=10001:10001 server/ .
+COPY --chown=10001:10001 contracts/events/*.schema.json /contracts/events/
 
 USER 10001
 EXPOSE 8000
