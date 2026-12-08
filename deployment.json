@@ -1,0 +1,13 @@
+{
+  "application": "purchases",
+  "client": "client",
+  "server": "server",
+  "source": {
+    "client": "apps/frontend/purchases-app",
+    "server": "apps/backend/purchases-service"
+  },
+  "components": {
+    "client": "purchases-app",
+    "server": "purchases-service"
+  }
+}
