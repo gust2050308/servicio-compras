@@ -346,7 +346,7 @@ export function OrdersPage() {
         </div>
         <Link
           to="/ordenes/nueva"
-          className="rounded-lg bg-surface-muted px-4 py-2.5 text-center font-semibold text-on-brand"
+          className="rounded-lg bg-brand px-4 py-2.5 text-center font-semibold text-on-brand hover:bg-brand-strong"
         >
           Nueva orden
         </Link>
