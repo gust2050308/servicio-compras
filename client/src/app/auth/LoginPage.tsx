@@ -50,35 +50,7 @@ export function LoginPage() {
 
   return (
     <main className="purchase-login grid min-h-screen text-ink lg:grid-cols-[1fr_0.9fr] lg:gap-8 lg:px-12 xl:px-24">
-      <section className="hidden p-10 lg:flex lg:flex-col lg:justify-between xl:py-16">
-        <div className="flex items-center gap-3 font-semibold">
-          <span className="grid size-12 place-items-center rounded-lg bg-masthead font-display text-2xl text-on-brand">
-            td.
-          </span>
-          TechDistribution
-        </div>
-        <div>
-          <p className="purchase-eyebrow">Gestión de compras</p>
-          <h1 className="mt-5 max-w-xl text-5xl leading-tight tracking-tight xl:text-6xl">
-            Órdenes y proveedores, en un solo lugar.
-          </h1>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-muted">
-            Accede con una cuenta asignada al sistema de Compras.
-          </p>
-          <div className="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-line pt-6">
-            {['Prepara', 'Revisa', 'Envía'].map((label, index) => (
-              <div key={label}>
-                <p className="text-xs font-medium text-brand">0{index + 1}</p>
-                <p className="mt-2 font-display text-xl">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <p className="text-xs tracking-widest text-muted uppercase">
-          TechDistribution / Compras
-        </p>
-      </section>
-
+     
       <section className="grid place-items-center p-6">
         <div className="purchase-login-card w-full max-w-md rounded-2xl border border-line border-t-4 border-t-brand bg-surface p-7 sm:p-9">
           <div className="mb-6 flex items-center gap-3">
