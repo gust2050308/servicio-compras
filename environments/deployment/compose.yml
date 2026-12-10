@@ -153,6 +153,9 @@ services:
   frontend-purchases:
     build:
       context: ../../client
+      args:
+        # tools/deploy.mjs: vacío en prod (/front-3/) y -test en test (/front-3-test/).
+        VITE_ENV_SUFFIX: ${ENV_SUFFIX:-}
     image: ${IMAGE_PREFIX:-techdistribution}/purchases-app:${IMAGE_TAG:?Configura IMAGE_TAG}
     restart: unless-stopped
     networks:
